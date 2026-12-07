@@ -27,6 +27,10 @@ def main():
     # Initialize the Gemini chat model
     llm = ChatGoogleGenerativeAI(temperature=0, model="gemini-3.8-flash")
 
+    # The pipe sybol here is called LCEL - LangChain Expression Language 
+    # LCEL syntax creates a unified, reusable chain that handles data flow between components automatically. 
+    # This makes the code more maintainable, allows for easy composition of complex pipelines, provides built-in error handling, and enables advanced   features like streaming and parallel execution. 
+    # You can reuse the chain multiple times with different inputs without manually managing the data flow between prompt and LLM.
     chain = summary_prompt_template | llm
 
     response = chain.invoke(input={"information": information})
