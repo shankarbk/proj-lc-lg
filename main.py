@@ -1,5 +1,5 @@
 from langchain_core.prompts import PromptTemplate
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_ollama import ChatOllama
 from dotenv import load_dotenv
 
 load_dotenv()  # Loads GOOGLE_API_KEY from your .env file
@@ -24,8 +24,8 @@ def main():
         template=summary_template,
     )
 
-    # Initialize the Gemini chat model
-    llm = ChatGoogleGenerativeAI(temperature=0, model="gemini-3.8-flash")
+    # Initialize the Ollama chat model
+    llm = ChatOllama(temperature=0, model="gemma3:270m")
 
     chain = summary_prompt_template | llm
 
