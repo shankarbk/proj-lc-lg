@@ -3,6 +3,8 @@
 - Using pydantic object 
 - Structured output allows agents to return data in a specific predictable format.
 - See the structured output format langchain doc
+- there is also a concept clled tool calling, which we're foring the LLM to share the output in specific format,
+because sometimes if an error or the outupt is not as we expect we might face parsing error. this situation tool calling formatting helps.
 
 
 ## Langsmith 
