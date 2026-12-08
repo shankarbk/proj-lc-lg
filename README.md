@@ -1,11 +1,9 @@
 ## Repo info :
-- Formatting Agent response   
-- Using pydantic object 
-- Structured output allows agents to return data in a specific predictable format.
-- See the structured output format langchain doc
-- there is also a concept clled tool calling, which we're foring the LLM to share the output in specific format,
-because sometimes if an error or the outupt is not as we expect we might face parsing error. this situation tool calling formatting helps.
-
+- we're deepdiving nd understnding how the agent loop works internally for beter understanding
+- we use ollama model qwen:3 running locally (https://ollama.com/library/qwen3)
+- to consume the model locally via python code , we need to start the ollama server ---> ollama serve
+- This Branch we use the langchain library to implemet the tool call. next we try without langchain library (raw funactions)
+- Implemented this agent loop with the help of langchain library.
 
 ## Langsmith 
 LangSmith is a framework-agnostic platform created by the team behind LangChain for observing, testing, debugging, deploying, and evaluating Large Language Model (LLM) applications and AI agents.
@@ -63,3 +61,17 @@ langchain-tavily is the official Python integration package that connects the Ta
 
 tavily-python is the official Python SDK for Tavily, a search and web extraction API built specifically for AI agents and Retrieval-Augmented Generation (RAG) applications.
 Its main purpose is to connect Large Language Models (LLMs) to real-time, accurate web data—solving the issue of outdated training data and reducing AI hallucinations—without requiring developers to build custom web scrapers or parse raw HTML.
+
+## what is agent loop
+An agent loop is the core iterative execution cycle that allows an AI agent to autonomously complete multi-step tasks by repeatedly reasoning, taking action, and evaluating the results until a goal is achieved. ( A while loop running continiouslu until LLM concludes "it got the answer", LLM ends the loop)
+
+- Unlike a standard chatbot—which takes a single prompt and generates a single text response—an agent loop puts a large language model (LLM) inside a continuous runtime cycle (often structured around the ReAct: Reason, Act, Observe pattern).
+
+How the Cycle Works:
+- Gather Context & Reason : The model receives your initial goal, system instructions, conversation history, and a list of available tools. It evaluates the current state and decides what step to take next
+
+- Act (Tool Execution) : Instead of just replying with text, the model can output a structured request to use a tool—such as running code, searching the web, querying a database, or editing a file. The host application executes that tool.
+
+- Observe Results : The output (or error message) from the executed tool is appended back into the agent's context window as new information.
+
+- Evaluate & Repeat : The model reviews the new evidence to see if the task is finished. If more work is needed, it loops back to step 1 and picks the next action. Once the goal is met, it breaks the loop and delivers the final answer.
