@@ -3,6 +3,8 @@ Here LLM Decided (NOt agent) which tool needs to be called on which input.
 - The reasoning engine decides which tool to call with which arguments.
 - The agent execution runtime which actually runs those tool.
 
+- we used tavily cllient - to search whether over internet via tool
+
 1. what each import section describes ?
 2. what is prompt format ?
 3. what is prompt template ?
