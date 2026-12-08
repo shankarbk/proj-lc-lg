@@ -2,8 +2,9 @@
 - we're deepdiving nd understnding how the agent loop works internally for beter understanding
 - we use ollama model qwen:3 running locally (https://ollama.com/library/qwen3)
 - to consume the model locally via python code , we need to start the ollama server ---> ollama serve
-- This Branch we use the langchain library to implemet the tool call. next we try without langchain library (raw funactions)
+- This Branch we use the langchain library to implemet the tool call. next we try without langchain library (raw funactions using Ollama SDK)
 - Implemented this agent loop with the help of langchain library.
+- Switching models very easily is not enough. We need to make sure that the model we are switching over to is going to be capable enough and is going to work well with our use case. (switching to some model returns the error in response) - which is addressed in "model evaluation"
 
 ## Langsmith 
 LangSmith is a framework-agnostic platform created by the team behind LangChain for observing, testing, debugging, deploying, and evaluating Large Language Model (LLM) applications and AI agents.
