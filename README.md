@@ -1,15 +1,8 @@
 ## Repo info :
-Here LLM Decided (NOt agent) which tool needs to be called on which input.
-- The reasoning engine decides which tool to call with which arguments.
-- The agent execution runtime which actually runs those tool.
-
-- we used tavily cllient - to search whether over internet via tool
-
-1. what each import section describes ?
-2. what is prompt format ?
-3. what is prompt template ?
-4. why we use prompt template instead of f string python ?
-5. what is runnable interface ? understand the flow with example. (pipe operator)
+- Formatting Agent response   
+- Using pydantic object 
+- Structured output allows agents to return data in a specific predictable format.
+- See the structured output format langchain doc
 
 
 ## Langsmith 
