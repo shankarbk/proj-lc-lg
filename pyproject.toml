@@ -8,6 +8,8 @@ dependencies = [
     "black>=26.12.0",
     "isort>=9.0.2",
     "langchain-google-genai>=4.5.4",
+    "langchain-tavily>=0.2.18",
     "longchain>=0.4.2",
     "python-dotenv>=1.2.4",
+    "tavily-python>=0.8.5",
 ]
