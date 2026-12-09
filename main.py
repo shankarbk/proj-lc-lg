@@ -170,3 +170,8 @@ if __name__ == "__main__":
         "What is the price of a headphones and apply a bronze discount?",
         use_ollama=True,
     )
+
+    run_agent(
+        "What is the price of a laptop and apply a gold discount?",
+        use_ollama=False,
+    )
