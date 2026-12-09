@@ -5,6 +5,14 @@
 - This Branch we use the langchain library to implemet the tool call. next we try without langchain library (raw funactions using Ollama SDK)
 - Implemented this agent loop with the help of langchain library.
 - Switching models very easily is not enough. We need to make sure that the model we are switching over to is going to be capable enough and is going to work well with our use case. (switching to some model returns the error in response) - which is addressed in "model evaluation"
+- tool calling (also known as function calling)
+
+# In 07_agent_loop_with_langchain_1 (Framework-Managed Tool Calling) 
+- Schema Registration: @tool and llm.bind_tools(tools) convert your Python functions into JSON schemas and pass them to the model.
+
+- Model Decision: ai_message = llm_with_tools.invoke(messages) asks the model to either answer directly or emit structured tool_calls.
+
+- Execution & Feedback: You inspect ai_message.tool_calls, run tool_to_use.invoke(tool_args), and send the result back via ToolMessage(content=str(observation), tool_call_id=tool_call_id).
 
 ## Langsmith 
 LangSmith is a framework-agnostic platform created by the team behind LangChain for observing, testing, debugging, deploying, and evaluating Large Language Model (LLM) applications and AI agents.
