@@ -1,90 +1,83 @@
 # Purpose : implementing agent tool calling without lang chain, by using ollama SDK and understanding what is langchain is doing under the hood.
 
-# Loads key-value pairs from a local .env file into os.environ (e.g., LANGSMITH_API_KEY)
+# Loads secret keys (like LANGSMITH_API_KEY) from your .env file into environment variables
 from dotenv import load_dotenv
-
-# Decorator used to send execution spans, inputs, and outputs to LangSmith for observability
+# Without LangChain's `@tool` auto-tracing, we import `@traceable` directly to manually trace functions in LangSmith
 from langsmith import traceable
-
-# Official lightweight Python client that communicates with your local Ollama server over HTTP (localhost:11434)
+# Direct, low-level Python client that talks ONLY to your local Ollama server (http://localhost:11434)
+# (Unlike `init_chat_model`, this cannot switch to Gemini)
 import ollama
 
-# Reads .env immediately so LangSmith tracing credentials are active before any traced functions run
+# Reads the .env file immediately so LangSmith tracing credentials are active
 load_dotenv()
 
-# Hard guard against infinite loops in case a small local model keeps requesting tools repeatedly
+# Safety limit so the agent doesn't get stuck calling tools forever
 MAX_ITERATIONS = 5
-# Exact model tag registered in your local Ollama instance (`ollama list`)
+# Model name installed locally in Ollama
 OLLAMA_MODEL = "qwen3:1.7b"
 
 
-# Wraps the function so LangSmith records its latency, arguments, and return value as a "tool" span
+# WITHOUT LANGCHAIN (@tool): We must manually add `@traceable(run_type="tool")` if we want LangSmith
+# to record this function call, because this is now just a plain Python function
 @traceable(run_type="tool", name="Get Product Price")
 def get_product_price(product_name: str) -> float | str:
     """Get the price of a product in the catalog."""
-    # Prints directly to stdout so you can observe local execution in your terminal
+    # Prints to your terminal so you can see when Python runs this function
     print(f" *** Executing get_product_price for: {product_name} ***")
 
-    # In-memory lookup table simulating a database or external pricing API
+    # Fake database of product prices
     mock_prices = {
         "laptop": 100000.00,
         "smartphone": 60000.00,
         "headphones": 2000.00,
     }
-    # Normalizes input casing to prevent lookup misses; returns a fallback string if absent
+    # Looks up the product (ignoring uppercase/lowercase) or returns a fallback message
     return mock_prices.get(product_name.lower(), "Product not found.")
 
 
-# Registers this function as a separate traceable tool span in LangSmith
+# WITHOUT LANGCHAIN (@tool): Again, just a regular Python function wrapped manually for LangSmith tracing
 @traceable(run_type="tool", name="Apply Discount")
 def apply_discount(price: float, discount_tier: str) -> float:
     """Apply a discount tier to a given price and return the final price after discount.
     Available discount tiers: bronze, silver, gold
     """
-    # Logs the exact parsed arguments passed from the LLM's JSON output
+    # Logs the arguments the LLM decided to pass into this tool
     print(
         f"*** Executing apply_discount for price: {price} and tier: {discount_tier} ***"
     )
 
-    # Maps tier names to percentage discounts
+    # Discount percentages for each tier
     discount_tiers = {
         "bronze": 5,
         "silver": 10,
         "gold": 15,
     }
-    # Defaults to 0% discount if the model passes an unrecognized tier name
+    # Finds the discount % (defaults to 0 if tier isn't recognized)
     discount_percentage = discount_tiers.get(discount_tier.lower(), 0)
-    # Calculates the post-discount price
+    # Calculates the final price after discount
     discounted_price = price * (1 - discount_percentage / 100)
-    # Rounds to 2 decimal places to avoid floating-point precision artifacts (e.g., 1900.0000000000002)
+    # Rounds to 2 decimal places (e.g., 1900.00)
     return round(discounted_price, 2)
 
 
-# Under the hood, LangChain's @tool decorator inspects Python type hints and docstrings to build this exact JSON schema.
-# Without LangChain, you define this contract manually so Ollama can inject it into the model's system prompt template.
+# WITHOUT LANGCHAIN (`@tool` + `.bind_tools()`):
+# LangChain builds this JSON schema automatically from your Python function.
+# Without LangChain, we write the raw JSON schema by hand so Ollama knows what tools exist and what arguments they take.
 tools_for_llm = [
     {
-        # Tells the Ollama API this capability is a callable function
-        "type": "function",
-        # Nested dictionary required by Ollama's OpenAI-compatible tool specification
+        "type": "function",  # Tells Ollama this tool is a callable function
         "function": {
-            # Identifier the LLM must emit when it decides to invoke this tool
-            "name": "get_product_price",
-            # Semantic description the LLM reads to decide *when* this tool is relevant
-            "description": "Get the price of a product in the catalog.",
-            # JSON Schema defining the expected argument structure
+            "name": "get_product_price",  # Must match the exact Python function name
+            "description": "Get the price of a product in the catalog.",  # Helps the LLM decide when to pick this tool
             "parameters": {
-                # Indicates the arguments will be returned as a key-value JSON object
-                "type": "object",
-                # Maps each function parameter name to its expected JSON data type and description
+                "type": "object",  # Arguments will be returned as a JSON object
                 "properties": {
                     "product_name": {
-                        "type": "string",
+                        "type": "string",  # Replaces Python's `: str` type hint
                         "description": "The name of the product to get the price for.",
                     }
                 },
-                # Forces the model's constrained decoding/prompting to always include product_name
-                "required": ["product_name"],
+                "required": ["product_name"],  # Tells the LLM this argument cannot be skipped
             },
         },
     },
@@ -97,43 +90,39 @@ tools_for_llm = [
                 "type": "object",
                 "properties": {
                     "price": {
-                        # JSON Schema uses "number" for both Python int and float
-                        "type": "number",
+                        "type": "number",  # Replaces Python's `: float` type hint
                         "description": "The original price of the product.",
                     },
                     "discount_tier": {
-                        "type": "string",
+                        "type": "string",  # Replaces Python's `: str` type hint
                         "description": "The discount tier to apply (bronze, silver, gold).",
                     },
                 },
-                # Both parameters must be present in the generated JSON payload
-                "required": ["price", "discount_tier"],
+                "required": ["price", "discount_tier"],  # Both arguments are mandatory
             },
         },
     },
 ]
 
 
-# Logs every raw LLM inference call to LangSmith as an "llm" run, its for observability and debugging purposes
+# WITHOUT LANGCHAIN (`init_chat_model`): LangChain automatically traces every `.invoke()` call to LangSmith.
+# Here, we wrap `ollama.chat()` in our own helper function with `@traceable(run_type="llm")` so LangSmith still sees it.
 @traceable(name="Ollama Chat Model Initialization", run_type="llm")
 def ollama_chat_trace(messages):
-    # Sends a POST request to http://localhost:11434/api/chat with the full conversation history
+    # Sends a direct HTTP POST request to local Ollama (`http://localhost:11434/api/chat`)
     return ollama.chat(
-        # Specifies which local GGUF model weights Ollama should run inference on
-        model=OLLAMA_MODEL,
-        # Passes the JSON schemas; Ollama formats these into Qwen's special <tools> prompt tokens
-        tools=tools_for_llm,
-        # Passed inside `options` (Ollama's runtime parameter dict); 0 makes token sampling deterministic
-        options={"temperature": 0},
-        # Sends the entire stateful message list (Ollama is stateless and has no built-in memory)
-        messages=messages,
+        model=OLLAMA_MODEL,            # Which local model weights to run
+        tools=tools_for_llm,           # Injects our manual JSON tool definitions into Qwen's prompt template
+        options={"temperature": 0},    # Note: Ollama puts `temperature` inside an `options` dict (unlike LangChain)
+        messages=messages,             # Sends the full chat history list on every turn
     )
 
 
-# Top-level trace grouping all LLM calls and tool executions into a single parent trace tree
+# Wraps the outer loop so all LLM and tool traces group together under one parent trace in LangSmith
 @traceable(name="Ollama Agent Loop with Tool Calling")
 def run_agent(query: str):
-    # Without LangChain's ToolExecutor/AgentExecutor, you manually map string names to Python callables
+    # WITHOUT LANGCHAIN (`@tool`): Plain functions don't have a `.name` attribute,
+    # so we manually map string names to our actual Python functions
     tools_dict = {
         "get_product_price": get_product_price,
         "apply_discount": apply_discount,
@@ -142,11 +131,12 @@ def run_agent(query: str):
     print(f"Query: {query}")
     print("=" * 60)
 
-    # Manually initialize the conversation state; you are responsible for maintaining this list across turns
+    # WITHOUT LANGCHAIN (`SystemMessage`, `HumanMessage`):
+    # LangChain message classes compile down to raw Python dictionaries like `{"role": ..., "content": ...}`.
+    # Here we construct those raw dictionaries directly.
     messages = [
         {
-            # System role sets behavioral rules and enforces sequential tool ordering for smaller models
-            "role": "system",
+            "role": "system",  # Equivalent to LangChain's `SystemMessage(...)`
             "content": (
                 "You are a helpful assistant that can answer questions and perform actions using the provided tools. "
                 "You have access to the following tools: get_product_price and apply_discount. "
@@ -156,68 +146,66 @@ def run_agent(query: str):
                 "Return the pricing in Indian rupees (INR)."
             ),
         },
-        # Appends the initial user prompt to start the conversation
-        {"role": "user", "content": query},
+        {"role": "user", "content": query},  # Equivalent to LangChain's `HumanMessage(content=query)`
     ]
 
-    # The core ReAct / Agent loop: Reason -> Act -> Observe -> Repeat until a final text answer is produced
+    # Starts the manual agent loop (Think -> Act -> Observe -> Repeat)
     for iteration in range(1, MAX_ITERATIONS + 1):
         print(f"--------Iteration {iteration}--------")
 
-        # 1. REASON: Send full message history to the local LLM and receive its next response
+        # Calls our traced Ollama wrapper (replaces `llm_with_tools.invoke(messages)`)
         response = ollama_chat_trace(messages=messages)
-        # Extracts the Pydantic `Message` object from the ChatResponse wrapper
+        # Extracts Ollama's native `Message` object from the HTTP response
         ai_message = response.message
-        # Ollama's server parses raw `<tool_call>` tokens from Qwen3 into structured `ToolCall` objects
+        # Extracts Ollama's list of `ToolCall` objects (or `None` if the model didn't call any tools)
         tool_calls = ai_message.tool_calls
 
-        # Exit condition: If the model emitted no tool calls, it has synthesized the final human-readable answer
+        # If `tool_calls` is empty/None, the model is done calling tools and produced a final answer
         if not tool_calls:
             print("=== No tool calls made. Final answer from the model ===")
-            # Reads the final natural language response from `.content`
+            # Note: Ollama uses `.content` instead of LangChain's `.text`
             final_text = ai_message.content
             print(f"Final Answer: {final_text}\n")
             return final_text
 
-        # Crucial step: Append the assistant's tool-call request message to history so the model remembers what it asked for
+        # Appends the assistant's `Message` (containing the tool call request) to the conversation history
         messages.append(ai_message)
 
-        # 2. ACT: Iterate through every tool call requested by the model in this turn
+        # Loops through each tool call requested by Ollama in this turn
         for tool_call in tool_calls:
-            # Extracts the string name of the function (e.g., "get_product_price")
+            # Note: Ollama returns objects (`tool_call.function.name`), whereas LangChain normalizes them to dicts (`tool_call.get("name")`)
             tool_name = tool_call.function.name
-            # Extracts the parsed Python dict of arguments (Ollama already deserializes the JSON string for you)
+            # Ollama already parses the JSON arguments into a Python dict (`{"product_name": "headphones"}`)
             tool_args = tool_call.function.arguments
 
             print(f"Tool Selected: {tool_name} with args: {tool_args}")
 
-            # Looks up the actual Python function reference from your dispatch dictionary
+            # Finds the matching Python function in our dictionary
             tool_to_use = tools_dict.get(tool_name)
-            # Guards against hallucinated tool names that do not exist in your codebase
             if tool_to_use is None:
                 raise ValueError(f"Tool {tool_name} not found.")
 
-            # Executes the local Python function by unpacking the dictionary keys as keyword arguments
+            # WITHOUT LANGCHAIN (`tool.invoke(tool_args)`):
+            # We call the Python function directly by unpacking the dictionary (`**tool_args`)
             observation = tool_to_use(**tool_args)
             print(f"Tool Result--> {observation}")
 
-            # 3. OBSERVE: Feed the function's return value back into the conversation under the "tool" role
-            # Note: Ollama identifies tool outputs by message sequence rather than OpenAI's `tool_call_id`
+            # WITHOUT LANGCHAIN (`ToolMessage(..., tool_call_id=...)`):
+            # `ToolMessage` compiles down to `{"role": "tool", "content": ...}`.
+            # Note: Ollama doesn't use `tool_call_id`—it matches tool results purely by order in the list.
             messages.append(
                 {
                     "role": "tool",
-                    # Message content must always be serialized as a string
                     "content": str(observation),
                 }
             )
 
-    # Safety fallback triggered only if the loop exhausts MAX_ITERATIONS without reaching the `if not tool_calls:` exit
+    # Runs only if the loop hits `MAX_ITERATIONS` without getting a final text answer
     print("ERROR: Max iterations reached without a final answer from the model.")
     return None
 
 
-# Standard Python entry-point guard so importing this file doesn't trigger execution automatically
 if __name__ == "__main__":
+    # Runs the exact same query using only the raw Ollama Python SDK
     print("--------Starting the agent loop (Ollama)--------\n")
-    # Kicks off the loop: Iteration 1 fetches headphones price -> Iteration 2 applies bronze discount -> Iteration 3 answers
     run_agent("What is the price of a headphones and apply a bronze discount?")
