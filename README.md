@@ -1,9 +1,11 @@
 ## Repo info :
-- We're implementing only relevant to Ollama.
-- Here we're doing conversions from Python functions into tools that the LLM can digest(without lang chain library) - we're using Ollama SDK.
-- We need to define Json schema for the tool
-- if we're to use LangChain, we simply need to use the tool decorator (@tool), which auto-generates these kinds of JSON scheme for us.
-- In this branch  everything we're doing right now is only specific for Ollama. If we were to change it for Anthropic, we would have different conventions and different namings and different things to do. this is why the cost of moving between vendors without LangChain is pretty high.
+- In this Repo, we're not using function calling , we're using ReAct prompt as reasonong agent of our agent
+- ReAct prompt is the Very Imp prompt, This is the Base of Evey agent today.This Help our LLM to help to act as Reasoning engine 
+- you can find all the public prompts here on - https://smith.langchain.com/hub
+- we use : hwchase17/react
+- Use the prompts only you trust them
+- Referenec How to use this (Template tab): https://smith.langchain.com/hub/hwchase17/react/d15fe3c4?organizationId=1ce3b683-5855-48ea-8fc7-f0d21ccae13c&tab=0
+- what is `agent_Scratchpad` : Its holds all the history of the agent (Which tools are choosen, why it chooses, what was the observation )
 
 ## Langsmith 
 LangSmith is a framework-agnostic platform created by the team behind LangChain for observing, testing, debugging, deploying, and evaluating Large Language Model (LLM) applications and AI agents.
