@@ -4,6 +4,14 @@
 - We need to define Json schema for the tool
 - if we're to use LangChain, we simply need to use the tool decorator (@tool), which auto-generates these kinds of JSON scheme for us.
 - In this branch  everything we're doing right now is only specific for Ollama. If we were to change it for Anthropic, we would have different conventions and different namings and different things to do. this is why the cost of moving between vendors without LangChain is pretty high.
+- tool calling (also known as function calling)
+
+# In 08_agent_loop_with_ollama_sdk_2 (Raw SDK Tool Calling)
+- Schema Registration: tools_for_llm defines that exact same JSON tool schema manually, and ollama.chat(..., tools=tools_for_llm) passes it to Qwen3.
+
+- Model Decision: ai_message = response.message returns ai_message.tool_calls containing tool_call.function.name and tool_call.function.arguments.
+
+- Execution & Feedback: You execute tool_to_use(**tool_args) directly in Python and feed the result back into messages with {"role": "tool", "content": str(observation)}.
 
 ## Langsmith 
 LangSmith is a framework-agnostic platform created by the team behind LangChain for observing, testing, debugging, deploying, and evaluating Large Language Model (LLM) applications and AI agents.
