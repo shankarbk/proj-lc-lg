@@ -10,8 +10,10 @@ dependencies = [
     "langchain>=1.5.2",
     "langchain-google-genai>=4.5.4",
     "langchain-ollama>=1.2.0",
+    "langchain-pinecone",
     "langchain-tavily>=0.2.18",
-    "longchain>=0.4.2",
+    "langchain-text-splitters>=1.2.0",
+    "pinecone>=6.0.0,<8.0.0",
     "python-dotenv>=1.2.4",
     "tavily-python>=0.8.5",
 ]

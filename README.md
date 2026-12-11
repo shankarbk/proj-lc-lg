@@ -1,11 +1,17 @@
 ## Repo info :
-- In this Repo, we're not using function calling , we're using ReAct prompt as reasonong agent of our agent
-- ReAct prompt is the Very Imp prompt, This is the Base of Evey agent today.This Help our LLM to help to act as Reasoning engine 
-- you can find all the public prompts here on - https://smith.langchain.com/hub
-- we use : hwchase17/react
-- Use the prompts only you trust them
-- Referenec How to use this (Template tab): https://smith.langchain.com/hub/hwchase17/react/d15fe3c4?organizationId=1ce3b683-5855-48ea-8fc7-f0d21ccae13c&tab=0
-- what is `agent_Scratchpad` : Its holds all the history of the agent (Which tools are choosen, why it chooses, what was the observation )
+- In this repo, we're implementing the RAG
+- To create RAG, we need some data( Ex: https://medium.com/@EjiroOnose/vector-database-what-is-it-and-why-you-should-know-it-ae7e7dca82a4. 
+- The above link's  data not used to train the LLM
+- Data examples (Employee & HR Data/ Financial & Accounting Data/Operational & Product Data)
+- Vector DB we're using : pinecone DB (free tier) -https://login.pinecone.io/
+- RAG is very helpful to get response from any internal data.
+
+- text splitter allows us to take text, which is large, and to split it into chunks.(uv add langchain-text-splitters)
+- Text splitters helps with long pieces of text. These texts have tons of tokens, If send them directly to the LLM our request will probably fail because it surpassed the token limitation the model enforces. (Ex : GPT-3.5, have 4K tokens limitation.) - https://docs.langchain.com/oss/python/integrations/splitters
+
+- Embedding model or encoder : it takes inputs as text and outputs vectors in an embeddings vector space. we'll use the cheapest google gemini embedding model : gemini-embedding-001
+
+- We need to store these vectors somewhere, We need persistent storage. We want the ability to search in the vector space for closest vectors of the current one. We also want to be able to add new vectors to the vector space. So, all of this is being handled by the vector databases that does all the work for us that is `pinecone` - https://login.pinecone.io/
 
 ## Langsmith 
 LangSmith is a framework-agnostic platform created by the team behind LangChain for observing, testing, debugging, deploying, and evaluating Large Language Model (LLM) applications and AI agents.
