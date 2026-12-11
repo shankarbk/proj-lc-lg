@@ -1,7 +1,5 @@
 ## Repo info :
-- In this repo, we're implementing the RAG
-- we we use gemini embedding engine (embedding model)
-- we store vectors locally using Qdrant vector DB as container running in docker desktop
-- docker pull qdrant/qdrant
-- docker run -p 6333:6333 qdrant/qdrant
-- go to browser open http://localhost:6333/dashboard
+- We're going to creata RAG by using Langchain official documentation (ypu can take any publicly hosted webpage documentation for this purpose)
+Ex: https://python.langchain.com/docs/introduction/
+- you cantake openAI's : https://developers.openai.com/api/docs
+- omplete project repo : https://github.com/emarco177/documentation-helper
