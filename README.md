@@ -13,34 +13,11 @@
 
 - We need to store these vectors somewhere, We need persistent storage. We want the ability to search in the vector space for closest vectors of the current one. We also want to be able to add new vectors to the vector space. So, all of this is being handled by the vector databases that does all the work for us that is `pinecone` - https://login.pinecone.io/
 
-# What is the primary purpose of CharacterTextSplitter with chunk_size=1000 and chunk_overlap=0 in the RAG pipeline?
-- To break large documents into smaller, manageable pieces for embedding
-- CharacterTextSplitter divides documents into chunks of specified size (1000 characters) to ensure each piece fits within embedding model token limits. The chunk_overlap=0 means no overlapping content between consecutive    chunks, creating clean boundaries for retrieval.
+## Streamlit UI (https://streamlit.io/)
+Streamlit is an open-source Python framework that lets you turn Python scripts into interactive web applications and dashboards without writing any HTML, CSS, or JavaScript  
 
-# In the context of RAG ingestion, what role do OpenAIEmbeddings/GoogleGenerativeAIEmbeddings serve?
-- They convert text chunks into high-dimensional vector representations
-- OpenAIEmbeddings transform text chunks into dense numerical vectors that capture semantic meaning. These embeddings enable similarity search in the vector store, allowing retrieval of relevant document chunks based on   query similarity.
+- its not for production use
 
-# What happens when you call PineconeVectorStore.from_documents(docs, embeddings, index_name="rag-index")?
-- It creates embeddings for documents and stores both vectors and metadata in Pinecone
-- This method processes each document by generating embeddings using the provided embedding model, then stores both the vector representations and document metadata (including original text content) in the specified   Pinecone index for later retrieval.
+- (https://docs.streamlit.io/) Streamlit is the open-source, agent-native data app framework. Turn your data into interactive apps and dashboards, written in plain Python by you or your coding agent. There's no frontend or API layer to write: Streamlit handles the interface, state, caching, sign-in, theming, and upgrades.
 
-# What is the purpose of vectorstore.as_retriever() in the retrieval chain?
-- It converts the vector store into a retriever interface for document search
-- as_retriever() transforms the PineconeVectorStore into a retriever object that can perform similarity searches. This retriever interface standardizes how the retrieval chain queries the vector database for relevant documents.
-
-# What does create_stuff_documents_chain(llm, retrieval_qa_chat_prompt) accomplish?
-- It creates a chain that combines retrieved documents with the LLM and prompt
-- This function creates a chain that takes retrieved documents, "stuffs" them into the prompt template as context, and passes everything to the LLM. It handles the document formatting and prompt construction automatically.
-
-# In the retrieval chain, what happens when you invoke with {"input": query}?
-- The query is embedded, similar documents are retrieved, and both are sent to the LLM
-- The retrieval chain first embeds the query, searches for similar document chunks in Pinecone, retrieves the most relevant ones, combines them with the query in the prompt template, and sends everything to the LLM for a contextual response.
-
-# Why is the environment variable INDEX_NAME used instead of hardcoding the Pinecone index name?
-- It allows flexible deployment across different environments (dev, staging, production)
-- Using environment variables enables the same code to work with different Pinecone indexes across various deployment environments. Developers can use a test index locally while production uses a different index, all without code changes.
-
-
-
-
+- Built primarily for data scientists, machine learning engineers, and AI developers, the official Streamlit framework handles the user interface, state management, and deployment automatically so you can focus purely on your Python logic.
